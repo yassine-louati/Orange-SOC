@@ -1,0 +1,46 @@
+# =============================================================================
+#  /etc/filebeat/filebeat.yml  —  ubuntu-ids (Filebeat 8.19)
+#  Expédie /var/log/suricata/eve.json vers Logstash (ubuntu-elk:5044)
+#
+#  sudo filebeat test config
+#  sudo filebeat test output
+#  sudo systemctl restart filebeat
+# =============================================================================
+
+filebeat.inputs:
+  - type: filestream
+    id: suricata-eve
+    enabled: true
+    paths:
+      - /var/log/suricata/eve.json
+    # Chaque ligne de eve.json est un objet JSON : on le décode à la racine
+    # (champs event_type, alert.signature_id, src_ip, dest_ip... directement
+    # interrogeables dans Kibana)
+    parsers:
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          add_error_key: true
+    fields:
+      log_type: suricata
+    fields_under_root: false
+
+name: ubuntu-ids
+tags: ["ids", "suricata"]
+
+processors:
+  - add_host_metadata: ~
+
+# Désactivé : les données passent par Logstash
+output.elasticsearch:
+  enabled: false
+
+output.logstash:
+  hosts: ["192.168.56.10:5044"]
+
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: /var/log/filebeat
+  name: filebeat
+  keepfiles: 7

@@ -1,0 +1,81 @@
+# =============================================================================
+#  /etc/filebeat/filebeat.yml  —  ubuntu-victime (Filebeat 8.19)
+#  Journaux collectés : SSH (auth.log), Apache, auditd, UFW
+#  Destination        : Logstash sur ubuntu-elk (192.168.56.10:5044)
+#
+#  Activation des modules :
+#    sudo filebeat modules enable system apache auditd
+#  Chargement des pipelines d'ingestion des modules dans Elasticsearch
+#  (nécessaire car la sortie passe par Logstash) — à lancer une fois :
+#    sudo filebeat setup --pipelines --modules system,apache,auditd \
+#      -E output.logstash.enabled=false \
+#      -E 'output.elasticsearch.hosts=["https://192.168.56.10:9200"]' \
+#      -E output.elasticsearch.username=$ES_USER \
+#      -E output.elasticsearch.password=$ES_PWD \
+#      -E output.elasticsearch.ssl.certificate_authorities=/etc/filebeat/http_ca.crt
+# =============================================================================
+
+filebeat.config.modules:
+  path: ${path.config}/modules.d/*.yml
+  reload.enabled: false
+
+# Les modules sont activés dans modules.d/ ; leur contenu est rappelé ici :
+#
+# modules.d/system.yml
+#   - module: system
+#     syslog: { enabled: true }
+#     auth:
+#       enabled: true
+#       var.paths: ["/var/log/auth.log*"]
+#
+# modules.d/apache.yml
+#   - module: apache
+#     access: { enabled: true, var.paths: ["/var/log/apache2/access.log*"] }
+#     error:  { enabled: true, var.paths: ["/var/log/apache2/error.log*"] }
+#
+# modules.d/auditd.yml
+#   - module: auditd
+#     log: { enabled: true, var.paths: ["/var/log/audit/audit.log*"] }
+
+filebeat.inputs:
+  # Pare-feu local UFW (paquets refusés) -> tableau de bord « événements pare-feu »
+  - type: filestream
+    id: ufw
+    enabled: true
+    paths:
+      - /var/log/ufw.log
+    fields:
+      log_type: ufw
+
+  # Perspective : journaux des conteneurs de la société simulée
+  # (nginx, DVWA, Juice Shop)
+  - type: filestream
+    id: docker-conteneurs
+    enabled: false
+    paths:
+      - /var/lib/docker/containers/*/*.log
+    parsers:
+      - container: ~
+    processors:
+      - add_docker_metadata: ~
+    fields:
+      log_type: docker
+
+name: ubuntu-victime
+tags: ["victime"]
+
+processors:
+  - add_host_metadata: ~
+
+output.elasticsearch:
+  enabled: false
+
+output.logstash:
+  hosts: ["192.168.56.10:5044"]
+
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: /var/log/filebeat
+  name: filebeat
+  keepfiles: 7

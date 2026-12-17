@@ -1,0 +1,50 @@
+# =============================================================================
+#  Extrait de /etc/suricata/suricata.yaml  —  ubuntu-ids (Suricata 8.0.6)
+#  Seules les sections modifiées par rapport au fichier fourni par le paquet
+#  sont reprises ici. Adapter le nom de l'interface (ip -br link).
+# =============================================================================
+
+vars:
+  address-groups:
+    HOME_NET: "[192.168.56.0/24]"
+    EXTERNAL_NET: "!$HOME_NET"
+
+# Capture du trafic du réseau du laboratoire
+# (carte en mode promiscuité « Allow All » dans VirtualBox)
+af-packet:
+  - interface: enp0s8
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+
+default-rule-path: /etc/suricata/rules
+rule-files:
+  - suricata.rules        # ET Open (suricata-update)
+  - local.rules           # signatures SOC LAB
+
+default-log-dir: /var/log/suricata/
+
+outputs:
+  # Journal lisible directement : sudo tail -f /var/log/suricata/fast.log
+  - fast:
+      enabled: yes
+      filename: fast.log
+      append: yes
+
+  # Journal JSON expédié à Logstash par Filebeat
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      community-id: true
+      types:
+        - alert:
+            tagged-packets: yes
+        - http:
+            extended: yes
+        - dns
+        - tls:
+            extended: yes
+        - ssh
+        - flow
+        - anomaly

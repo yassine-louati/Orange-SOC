@@ -1,0 +1,9 @@
+# /etc/logstash/pipelines.yml
+# Deux pipelines séparés : sans ce fichier, Logstash fusionne tous les .conf
+# de conf.d en un seul pipeline et chaque événement traverserait toutes les sorties.
+- pipeline.id: beats
+  path.config: "/etc/logstash/conf.d/beats.conf"
+
+# À activer avec l'envoi syslog d'OPNsense (prévu)
+# - pipeline.id: opnsense
+#   path.config: "/etc/logstash/conf.d/opnsense-syslog.conf"

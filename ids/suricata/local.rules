@@ -1,0 +1,103 @@
+# =============================================================================
+#  /etc/suricata/rules/local.rules  —  Signatures « SOC LAB »  (ubuntu-ids)
+#  Suricata 8.0.6, mode IDS (détection seule : alert.action = allowed)
+#
+#  Plages de SID :
+#    1000001-1000099  réseau / reconnaissance / authentification
+#    1000301-1000399  attaques web
+#
+#  Les seuils sont indicatifs et doivent être adaptés au trafic réel.
+#  Une alerte signale une tentative, pas une attaque réussie.
+#
+#  Rechargement sans redémarrage :  sudo suricatasc -c reload-rules
+#  Test de la configuration     :  sudo suricata -T -c /etc/suricata/suricata.yaml
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# Ping ICMP (echo request)                         Alerte observée : oui
+# rev 1 : tout ICMP -> bruit des messages IPv6 de découverte de voisins
+# rev 3 : uniquement les requêtes ping IPv4 (itype 8)
+# -----------------------------------------------------------------------------
+alert icmp any any -> $HOME_NET any (msg:"SOC LAB - ICMP Echo Request (ping)"; \
+  itype:8; classtype:misc-activity; sid:1000001; rev:3;)
+
+
+# -----------------------------------------------------------------------------
+# Scan de ports Nmap SYN                           Alerte observée : oui
+# rev 2 : version de la démonstration du 19/11/2026
+# rev 3 : exclusion du port 5601 (faux positif lors de l'actualisation de Kibana)
+# -----------------------------------------------------------------------------
+alert tcp any any -> $HOME_NET !5601 (msg:"SOC LAB - Possible Port Scan (Nmap SYN)"; \
+  flow:stateless; flags:S,12; \
+  threshold:type both, track by_src, count 20, seconds 10; \
+  classtype:attempted-recon; sid:1000002; rev:3;)
+
+
+# -----------------------------------------------------------------------------
+# Brute force SSH                                  Alerte observée : non capturée
+# Plus de 5 ouvertures de connexion vers le port 22 en 60 s depuis la même source
+# -----------------------------------------------------------------------------
+alert tcp any any -> $HOME_NET 22 (msg:"SOC LAB - Possible SSH Brute Force"; \
+  flags:S; threshold:type both, track by_src, count 5, seconds 60; \
+  classtype:attempted-admin; sid:1000003; rev:1;)
+
+
+# -----------------------------------------------------------------------------
+# User-agent Gobuster                              Alerte observée : non capturée
+# -----------------------------------------------------------------------------
+alert http any any -> $HOME_NET any (msg:"SOC LAB - Gobuster"; \
+  http.user_agent; content:"gobuster"; nocase; \
+  classtype:web-application-attack; sid:1000004; rev:1;)
+
+
+# -----------------------------------------------------------------------------
+# Scans furtifs (FIN, NULL, Xmas)                  Complément, non encore testé
+#   nmap -sF / -sN / -sX <IP_Victime>
+# -----------------------------------------------------------------------------
+alert tcp any any -> $HOME_NET any (msg:"SOC LAB - Nmap FIN Scan"; \
+  flow:stateless; flags:F,12; \
+  threshold:type both, track by_src, count 10, seconds 10; \
+  classtype:attempted-recon; sid:1000005; rev:1;)
+
+alert tcp any any -> $HOME_NET any (msg:"SOC LAB - Nmap NULL Scan"; \
+  flow:stateless; flags:0; \
+  threshold:type both, track by_src, count 10, seconds 10; \
+  classtype:attempted-recon; sid:1000006; rev:1;)
+
+alert tcp any any -> $HOME_NET any (msg:"SOC LAB - Nmap Xmas Scan"; \
+  flow:stateless; flags:FPU,12; \
+  threshold:type both, track by_src, count 10, seconds 10; \
+  classtype:attempted-recon; sid:1000007; rev:1;)
+
+
+# -----------------------------------------------------------------------------
+# Injection SQL « OR 1=1 »                         Alerte observée : oui (DVWA:8081)
+# 11/19/2026-13:20:51  [1:1000301:2]  192.168.56.1:10137 -> 192.168.56.30:8081
+# http.uri est normalisé par Suricata (%20 décodé en espace)
+# -----------------------------------------------------------------------------
+alert http any any -> $HOME_NET any (msg:"SOC LAB - SQL Injection (OR 1=1)"; \
+  flow:established,to_server; http.uri; content:"1=1"; \
+  pcre:"/(%27|')\s*or\s+1\s*=\s*1/Ui"; \
+  classtype:web-application-attack; sid:1000301; rev:2;)
+
+
+# -----------------------------------------------------------------------------
+# Compléments web                                  Complément, non encore testé
+# -----------------------------------------------------------------------------
+alert http any any -> $HOME_NET any (msg:"SOC LAB - SQL Injection (UNION SELECT)"; \
+  flow:established,to_server; http.uri; content:"union"; nocase; \
+  pcre:"/union(\s|\+|%20|\/\*.*\*\/)+(all(\s|\+|%20)+)?select/Ui"; \
+  classtype:web-application-attack; sid:1000302; rev:1;)
+
+alert http any any -> $HOME_NET any (msg:"SOC LAB - HTTP Path Traversal"; \
+  flow:established,to_server; http.uri.raw; content:"../"; \
+  classtype:web-application-attack; sid:1000303; rev:1;)
+
+alert http any any -> $HOME_NET any (msg:"SOC LAB - HTTP Path Traversal (encode)"; \
+  flow:established,to_server; http.uri.raw; content:"%2e%2e%2f"; nocase; \
+  classtype:web-application-attack; sid:1000304; rev:1;)
+
+alert http any any -> $HOME_NET any (msg:"SOC LAB - Nikto Web Scanner"; \
+  http.user_agent; content:"Nikto"; nocase; \
+  classtype:web-application-attack; sid:1000305; rev:1;)

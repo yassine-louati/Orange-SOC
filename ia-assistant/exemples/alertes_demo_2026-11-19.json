@@ -1,0 +1,253 @@
+[
+  {
+    "@timestamp": "2026-11-19T13:21:03.819+01:00",
+    "event_type": "alert",
+    "src_ip": "192.168.56.1",
+    "dest_ip": "192.168.56.30",
+    "proto": "ICMP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000001,
+      "rev": 3,
+      "signature": "SOC LAB - ICMP Echo Request (ping)",
+      "category": "Misc activity",
+      "severity": 3
+    },
+    "agent": {
+      "name": "ubuntu-ids"
+    },
+    "icmp_type": 8
+  },
+  {
+    "@timestamp": "2026-11-19T13:20:51.817+01:00",
+    "event_type": "alert",
+    "src_ip": "192.168.56.1",
+    "dest_ip": "192.168.56.30",
+    "proto": "TCP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000301,
+      "rev": 2,
+      "signature": "SOC LAB - SQL Injection (OR 1=1)",
+      "category": "Web Application Attack",
+      "severity": 1
+    },
+    "agent": {
+      "name": "ubuntu-ids"
+    },
+    "src_port": 10137,
+    "dest_port": 8081,
+    "app_proto": "http",
+    "http": {
+      "hostname": "192.168.56.30",
+      "url": "/?id=1'%20OR%201=1--",
+      "http_method": "GET",
+      "http_user_agent": "curl/8.x",
+      "status": 302
+    }
+  },
+  {
+    "@timestamp": "2026-11-19T13:07:26.745+01:00",
+    "event_type": "alert",
+    "src_ip": "192.168.56.1",
+    "dest_ip": "192.168.56.10",
+    "proto": "TCP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000002,
+      "rev": 2,
+      "signature": "SOC LAB - Possible Port Scan (Nmap SYN)",
+      "category": "Attempted Information Leak",
+      "severity": 2
+    },
+    "agent": {
+      "name": "ubuntu-ids"
+    },
+    "src_port": 10065,
+    "dest_port": 5601
+  },
+  {
+    "@timestamp": "2026-11-19T13:03:05.191+01:00",
+    "event_type": "alert",
+    "src_ip": "192.168.56.1",
+    "dest_ip": "192.168.56.30",
+    "proto": "TCP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000301,
+      "rev": 2,
+      "signature": "SOC LAB - SQL Injection (OR 1=1)",
+      "category": "Web Application Attack",
+      "severity": 1
+    },
+    "agent": {
+      "name": "ubuntu-ids"
+    },
+    "src_port": 10001,
+    "dest_port": 8081,
+    "app_proto": "http",
+    "http": {
+      "hostname": "192.168.56.30",
+      "url": "/?id=1'%20OR%201=1--",
+      "http_method": "GET",
+      "http_user_agent": "curl/8.x",
+      "status": 302
+    }
+  },
+  {
+    "@timestamp": "2026-11-19T13:02:33.646+01:00",
+    "event_type": "alert",
+    "src_ip": "192.168.56.1",
+    "dest_ip": "192.168.56.30",
+    "proto": "ICMP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000001,
+      "rev": 3,
+      "signature": "SOC LAB - ICMP Echo Request (ping)",
+      "category": "Misc activity",
+      "severity": 3
+    },
+    "agent": {
+      "name": "ubuntu-ids"
+    },
+    "icmp_type": 8
+  },
+  {
+    "@timestamp": "2026-11-19T12:58:22.615+01:00",
+    "event_type": "alert",
+    "src_ip": "192.168.56.1",
+    "dest_ip": "192.168.56.30",
+    "proto": "TCP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000301,
+      "rev": 2,
+      "signature": "SOC LAB - SQL Injection (OR 1=1)",
+      "category": "Web Application Attack",
+      "severity": 1
+    },
+    "agent": {
+      "name": "ubuntu-ids"
+    },
+    "src_port": 6703,
+    "dest_port": 8081,
+    "app_proto": "http",
+    "http": {
+      "hostname": "192.168.56.30",
+      "url": "/?id=1'%20OR%201=1--",
+      "http_method": "GET",
+      "http_user_agent": "curl/8.x",
+      "status": 302
+    }
+  },
+  {
+    "@timestamp": "2026-11-19T12:54:11.998+01:00",
+    "event_type": "alert",
+    "src_ip": "192.168.56.1",
+    "dest_ip": "192.168.56.30",
+    "proto": "TCP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000301,
+      "rev": 2,
+      "signature": "SOC LAB - SQL Injection (OR 1=1)",
+      "category": "Web Application Attack",
+      "severity": 1
+    },
+    "agent": {
+      "name": "ubuntu-ids"
+    },
+    "src_port": 6678,
+    "dest_port": 8081,
+    "app_proto": "http",
+    "http": {
+      "hostname": "192.168.56.30",
+      "url": "/?id=1'%20OR%201=1--",
+      "http_method": "GET",
+      "http_user_agent": "curl/8.x",
+      "status": 302
+    }
+  },
+  {
+    "@timestamp": "2026-11-19T12:47:15.830+01:00",
+    "event_type": "alert",
+    "src_ip": "192.168.56.1",
+    "dest_ip": "192.168.56.30",
+    "proto": "TCP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000301,
+      "rev": 2,
+      "signature": "SOC LAB - SQL Injection (OR 1=1)",
+      "category": "Web Application Attack",
+      "severity": 1
+    },
+    "agent": {
+      "name": "ubuntu-ids"
+    },
+    "src_port": 6599,
+    "dest_port": 8081,
+    "app_proto": "http",
+    "http": {
+      "hostname": "192.168.56.30",
+      "url": "/?id=1'%20OR%201=1--",
+      "http_method": "GET",
+      "http_user_agent": "curl/8.x",
+      "status": 302
+    }
+  },
+  {
+    "@timestamp": "2026-11-19T11:56:25.337+01:00",
+    "event_type": "alert",
+    "src_ip": "192.168.56.106",
+    "dest_ip": "192.168.56.30",
+    "proto": "TCP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000301,
+      "rev": 2,
+      "signature": "SOC LAB - SQL Injection (OR 1=1)",
+      "category": "Web Application Attack",
+      "severity": 1
+    },
+    "agent": {
+      "name": "ubuntu-ids"
+    },
+    "src_port": 45212,
+    "dest_port": 8081,
+    "app_proto": "http",
+    "http": {
+      "hostname": "192.168.56.30",
+      "url": "/?id=1'%20OR%201=1--",
+      "http_method": "GET",
+      "http_user_agent": "curl/8.x",
+      "status": 302
+    }
+  },
+  {
+    "@timestamp": "2026-08-31T10:14:02.120+01:00",
+    "event_type": "alert",
+    "src_ip": "fe80::a00:27ff:fe12:3456",
+    "dest_ip": "ff02::1",
+    "proto": "IPv6-ICMP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000001,
+      "rev": 1,
+      "signature": "SOC TEST - ICMP detected",
+      "category": "",
+      "severity": 3
+    }
+  }
+]

@@ -1,0 +1,72 @@
+## =============================================================================
+##  /etc/audit/rules.d/soc.rules  —  ubuntu-victime
+##  Traçabilité des opérations locales sensibles.
+##  Chargement : sudo augenrules --load && sudo auditctl -l
+##  Recherche  : sudo ausearch -k <cle> -i     (ex. sudo ausearch -k identite -i)
+##  Les événements sont expédiés à ELK par le module Filebeat auditd
+##  (event.module : auditd dans Kibana).
+## =============================================================================
+
+## Repartir d'un jeu de règles vide, tampon suffisant, panique désactivée
+-D
+-b 8192
+-f 1
+
+## --- Identités et authentification -----------------------------------------
+-w /etc/passwd   -p wa -k identite
+-w /etc/shadow   -p wa -k identite
+-w /etc/group    -p wa -k identite
+-w /etc/gshadow  -p wa -k identite
+-w /etc/sudoers  -p wa -k privileges
+-w /etc/sudoers.d/ -p wa -k privileges
+
+## --- Configuration SSH et clés autorisées ----------------------------------
+-w /etc/ssh/sshd_config   -p wa -k ssh_config
+-w /etc/ssh/sshd_config.d/ -p wa -k ssh_config
+-w /root/.ssh/            -p wa -k ssh_cles
+
+## --- Pare-feu et réseau -----------------------------------------------------
+-w /etc/ufw/      -p wa -k parefeu
+-w /usr/sbin/ufw  -p x  -k parefeu
+-w /usr/sbin/iptables -p x -k parefeu
+-w /etc/netplan/  -p wa -k reseau
+-w /etc/hosts     -p wa -k reseau
+
+## --- Services exposés -------------------------------------------------------
+-w /etc/apache2/  -p wa -k apache_config
+-w /var/www/      -p wa -k webroot
+-w /opt/soc-lab/  -p wa -k docker_compose
+-w /usr/bin/docker -p x -k docker
+
+## --- Persistance ------------------------------------------------------------
+-w /etc/crontab        -p wa -k persistance
+-w /etc/cron.d/        -p wa -k persistance
+-w /var/spool/cron/    -p wa -k persistance
+-w /etc/systemd/system/ -p wa -k persistance
+
+## --- Élévation de privilèges ----------------------------------------------
+-w /usr/bin/sudo -p x -k sudo
+-w /usr/bin/su   -p x -k sudo
+-a always,exit -F arch=b64 -S setuid,setgid,setreuid,setregid -F auid>=1000 -F auid!=unset -k elevation
+
+## --- Commandes exécutées par root (sessions interactives) ---------------
+-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k commandes_root
+-a always,exit -F arch=b32 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k commandes_root
+
+## --- Outils de reconnaissance / téléchargement --------------------------
+-w /usr/bin/wget -p x -k outils_suspects
+-w /usr/bin/curl -p x -k outils_suspects
+-w /usr/bin/nc   -p x -k outils_suspects
+-w /usr/bin/ncat -p x -k outils_suspects
+-w /usr/bin/base64 -p x -k outils_suspects
+
+## --- Modules noyau ----------------------------------------------------------
+-a always,exit -F arch=b64 -S init_module,finit_module,delete_module -k modules_noyau
+
+## --- Protection des journaux d'audit ------------------------------------
+-w /var/log/audit/ -p wa -k journaux_audit
+-w /etc/audit/     -p wa -k config_audit
+
+## Rendre la configuration immuable jusqu'au prochain redémarrage
+## (à activer une fois les règles validées)
+# -e 2

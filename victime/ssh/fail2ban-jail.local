@@ -1,0 +1,17 @@
+# =============================================================================
+#  /etc/fail2ban/jail.local  —  ubuntu-victime  (optionnel)
+#  Bannit une IP après 5 échecs SSH en 10 minutes.
+#  À désactiver pendant les tests Hydra si l'on veut observer la détection
+#  dans ELK sans blocage.
+# =============================================================================
+[DEFAULT]
+ignoreip = 127.0.0.1/8 192.168.56.10
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+banaction = ufw
+
+[sshd]
+enabled = true
+port    = ssh
+backend = systemd
